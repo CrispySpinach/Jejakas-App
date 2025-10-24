@@ -31,13 +31,10 @@ class _LoginPageState extends State<LoginPage> {
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              Color(0xFF6FC3F7),
-              Color(0xFFC2FDFF)
-            ],
+            colors: [Color(0xFF6FC3F7), Color(0xFFC2FDFF)],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-          )
+          ),
         ),
         child: Center(
           child: SingleChildScrollView(
@@ -103,21 +100,24 @@ class _LoginPageState extends State<LoginPage> {
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 100, vertical: 15),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 100,
+                      vertical: 15,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                     elevation: 4,
                     shadowColor: Colors.black,
                   ),
-                  onPressed: () {
+                  onPressed: () async {
                     // Backend auth belum jadi
                   },
                   child: const Text(
                     'Login',
                     style: TextStyle(
                       color: Colors.black,
-                      fontWeight: FontWeight.bold
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -125,14 +125,17 @@ class _LoginPageState extends State<LoginPage> {
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 44, vertical: 15),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 44,
+                      vertical: 15,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                     elevation: 4,
                     shadowColor: Colors.black,
                   ),
-                  onPressed: () {
+                  onPressed: () async {
                     // Backend auth belum jadi
                   },
                   child: Row(
@@ -148,7 +151,7 @@ class _LoginPageState extends State<LoginPage> {
                         'Login with Google',
                         style: TextStyle(
                           color: Colors.black,
-                          fontWeight: FontWeight.bold
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],

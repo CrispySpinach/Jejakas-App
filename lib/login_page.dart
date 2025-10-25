@@ -42,7 +42,7 @@ class _LoginPageState extends State<LoginPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image(
+                const Image(
                   image: AssetImage('assets/logo.png'),
                   width: 200,
                   height: 200,
@@ -87,7 +87,7 @@ class _LoginPageState extends State<LoginPage> {
                 const SizedBox(height: 5),
                 TextButton(
                   onPressed: () {
-                    // Backend auth belum jadi
+                    Navigator.pushNamed(context, '/register');
                   },
                   child: const Text(
                     'Belum punya akun? Sign up di sini',

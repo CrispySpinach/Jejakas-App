@@ -190,7 +190,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
                       const SizedBox(width: 10),
                       const Text(
-                        'Login with Google',
+                        'Sign up with Google',
                         style: TextStyle(
                           color: Colors.black,
                           fontWeight: FontWeight.bold,

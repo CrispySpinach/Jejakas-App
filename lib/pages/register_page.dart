@@ -10,7 +10,7 @@ class RegisterPage extends StatefulWidget {
 }
 
 class NativeBrigde {
-  static const authChannel = MethodChannel('com.if24.jejakas_app/register');
+  static const authChannel = MethodChannel('com.if24.jejakas_app/auth');
   static Future<String> getNativeMessage() async {
     try {
       final String result = await authChannel.invokeMethod('getNativeMessage');

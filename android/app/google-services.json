@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "455206285743",
+    "project_id": "jejakas-app",
+    "storage_bucket": "jejakas-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:455206285743:android:d764cbc85d342e4b7b3f5a",
+        "android_client_info": {
+          "package_name": "com.if24.jejakas_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "455206285743-9k7laprg27k2s5u70v51e9rgao2q66gq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.if24.jejakas_app",
+            "certificate_hash": "2bfb2424bc64db084d1e8420c5402a269b56e04a"
+          }
+        },
+        {
+          "client_id": "455206285743-a6n5po80a77qrudq78s4t7q81jqgq0ft.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPQcn6R9qRUDXU0rRmbfLJSvRerypAcGU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "455206285743-a6n5po80a77qrudq78s4t7q81jqgq0ft.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

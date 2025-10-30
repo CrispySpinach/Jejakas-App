@@ -37,6 +37,9 @@ dependencies:
   flutter_svg: ^2.2.1
   google_fonts: ^6.3.2
   shared_preferences: ^2.5.3
+  google_sign_in: ^6.1.5
+  firebase_core: ^4.2.0
+  firebase_auth: ^6.1.1
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +63,10 @@ flutter:
     - assets/google-icon.svg
     - assets/icon/ic_launcher.png
     - assets/icon/ic_launcher_foreground.png
+    - assets/navbar/home.svg
+    - assets/navbar/book.svg
+    - assets/navbar/chart.svg
+    - assets/navbar/user.svg
 
 flutter_launcher_icons:
   android: true

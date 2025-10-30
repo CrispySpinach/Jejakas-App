@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:jejakas_app/platform_channel/native_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -9,21 +11,68 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class NativeBridge {
-  static const authChannel = MethodChannel('com.if24.jejakas_app/auth');
-  static Future<String> getNativeMessage() async {
-    try {
-      final String result = await authChannel.invokeMethod('getNativeMessage');
-      return result;
-    } on PlatformException catch (e) {
-      return "Failed to get native message: '${e.message}'.";
-    }
-  }
-}
-
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  final NativeAuth _authService = NativeAuth();
+  bool isLoading = false;
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onLoginSuccess(Map<String, dynamic> userData) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isLoggedIn', true);
+    await prefs.setString('displayName', userData['displayName'] ?? 'User');
+    await prefs.setString('email', userData['email'] ?? '');
+    if (mounted) {
+      Navigator.of(context).pushReplacementNamed('/home');
+    }
+  }
+
+  void _showError(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
+      );
+    }
+  }
+
+  Future<void> handleEmailSignIn() async {
+    if (emailController.text.isEmpty || passwordController.text.isEmpty) {
+      _showError("Email dan Password tidak boleh kosong");
+      return;
+    }
+    setState(() => isLoading = true);
+    try {
+      final userData = await _authService.signInWithEmail(
+        emailController.text.trim(),
+        passwordController.text.trim(),
+      );
+      if (userData != null) {
+        await _onLoginSuccess(userData);
+      }
+    } on PlatformException catch (e) {
+      _showError(e.message ?? "Terjadi Kesalahan.");
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
+
+  Future<void> handleGoogleSignIn() async {
+    setState(() => isLoading = true);
+    final userData = await _authService.signInWithGoogle();
+    if (userData != null) {
+      await _onLoginSuccess(userData);
+    }
+    setState(() => isLoading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,9 +159,7 @@ class _LoginPageState extends State<LoginPage> {
                     elevation: 4,
                     shadowColor: Colors.black,
                   ),
-                  onPressed: () async {
-                    // Backend auth belum jadi
-                  },
+                  onPressed: handleEmailSignIn,
                   child: const Text(
                     'Login',
                     style: TextStyle(
@@ -133,11 +180,9 @@ class _LoginPageState extends State<LoginPage> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     elevation: 4,
-                    shadowColor: Colors.black,
+                    shadowColor: const Color.fromRGBO(0, 0, 0, 1),
                   ),
-                  onPressed: () async {
-                    // Backend auth belum jadi
-                  },
+                  onPressed: handleGoogleSignIn,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

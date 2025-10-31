@@ -1,23 +1,13 @@
 import 'package:flutter/services.dart';
 
 class NativeAuth {
-  static const _channel = MethodChannel('com.if24.jejakas_app/auth');
-
-  static Future<String> signIn(String email, String password) async {
-    try {
-      final result = await _channel.invokeMethod('signIn', {
-        'email': email,
-        'password': password,
-      });
-      return result;
-    } on PlatformException catch (e) {
-      return "Login failed: ${e.message}";
-    }
-  }
+  final MethodChannel _authChannel = const MethodChannel(
+    'com.if24.jejakas_app/auth',
+  );
 
   Future<Map<String, dynamic>?> signInWithGoogle() async {
     try {
-      final result = await _channel.invokeMethod('signInWithGoogle');
+      final result = await _authChannel.invokeMethod('signInWithGoogle');
       if (result is Map) {
         return Map<String, dynamic>.from(result);
       }
@@ -35,7 +25,7 @@ class NativeAuth {
     String password,
   ) async {
     try {
-      final result = await _channel.invokeMethod('signInWithEmail', {
+      final result = await _authChannel.invokeMethod('signInWithEmail', {
         'email': email,
         'password': password,
       });
@@ -56,12 +46,36 @@ class NativeAuth {
     required String password,
   }) async {
     try {
-      await _channel.invokeMethod('signUpWithEmail', {
+      await _authChannel.invokeMethod('signUpWithEmail', {
         'name': name,
         'age': age,
         'email': email,
         'phone': phone,
         'password': password,
+      });
+    } on PlatformException {
+      rethrow;
+    }
+  }
+
+  Future<void> signOut() async {
+    try {
+      await _authChannel.invokeMethod('signOut');
+    } on PlatformException catch (e) {
+      print("Gagal logout: ${e.message}");
+    }
+  }
+
+  Future<void> updateCredentials({
+    required String currentPassword,
+    String? newEmail,
+    String? newPassword,
+  }) async {
+    try {
+      await _authChannel.invokeMethod('updateCredentials', {
+        'currentPassword': currentPassword,
+        'newEmail': newEmail,
+        'newPassword': newPassword,
       });
     } on PlatformException {
       rethrow;

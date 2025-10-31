@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:jejakas_app/pages/add_profile_page.dart';
 import 'package:jejakas_app/platform_channel/native_auth.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -69,17 +70,28 @@ class _RegisterPageState extends State<RegisterPage> {
 
   Future<void> handleGoogleSignIn() async {
     setState(() => isLoading = true);
-    final userData = await _authService.signInWithGoogle();
-    if (userData != null) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('isLoggedIn', true);
-      await prefs.setString('displayName', userData['displayName'] ?? 'User');
-      await prefs.setString('email', userData['email'] ?? '');
-      if (mounted) {
-        Navigator.of(context).pushReplacementNamed('/home');
-      } else {
+    final result = await _authService.signInWithGoogle();
+    if (result != null && mounted) {
+      final isNewUser = (result['isNewUser'] as bool?) ?? false;
+      final userData = Map<String, dynamic>.from(result['userData']);
+      if (isNewUser) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => AddProfileGooglePage(initialData: userData),
+          ),
+        );
         setState(() => isLoading = false);
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('isLoggedIn', true);
+        await prefs.setString('displayName', userData['name'] ?? 'User');
+        await prefs.setString('email', userData['email'] ?? '');
+        if (mounted) {
+          Navigator.of(context).pushReplacementNamed('/main');
+        }
       }
+    } else {
+      if (mounted) setState(() => isLoading = false);
     }
   }
 

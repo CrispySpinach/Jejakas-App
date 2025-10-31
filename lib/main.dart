@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:jejakas_app/pages/login_page.dart';
-import 'package:jejakas_app/pages/home_page.dart';
+import 'package:jejakas_app/pages/main_page.dart';
 import 'package:jejakas_app/pages/register_page.dart';
 
 void main() async {
@@ -22,10 +22,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: true,
-      initialRoute: isLoggedIn ? '/home' : '/',
+      initialRoute: isLoggedIn ? '/main' : '/',
       routes: {
         '/': (context) => const LoginPage(),
-        '/home': (context) => const HomePage(),
+        '/main': (context) => const MainPage(),
         '/register': (context) => const RegisterPage(),
       },
     );

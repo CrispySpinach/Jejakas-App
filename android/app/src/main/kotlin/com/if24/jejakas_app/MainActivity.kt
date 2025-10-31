@@ -11,11 +11,19 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.if24.jejakas_app.firebase.FirebaseAuthHandler
+import com.if24.jejakas_app.firebase.FirestoreHandler
 
 class MainActivity : FlutterActivity() {
-    private val CHANNEL = "com.if24.jejakas_app/auth"
+    companion object {
+        private const val AUTH_CHANNEL = "com.if24.jejakas_app/auth"
+        private const val DB_CHANNEL = "com.if24.jejakas_app/db"
+    }
     private val authHandler: FirebaseAuthHandler by lazy {
         FirebaseAuthHandler(this)
+    }
+
+    private val firestoreHandler: FirestoreHandler by lazy {
+        FirestoreHandler()
     }
     private val credentialManager: CredentialManager by lazy {
         CredentialManager.create(this)
@@ -23,7 +31,23 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DB_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getUserData" -> firestoreHandler.fetchUserData(result)
+                    "updateUserData" -> {
+                        val data = call.argument<Map<String, Any>>("data")
+                        if (data != null) {
+                            firestoreHandler.updateUserData(data, result)
+                        } else {
+                            result.error("INVALID_ARGS", "Data tidak boleh null", null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUTH_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "signInWithGoogle" -> {
@@ -52,9 +76,19 @@ class MainActivity : FlutterActivity() {
                             authHandler.handleEmailSignUp(name, age, email, phone, password, result)
                         }
                     }
-                    else -> {
-                        result.notImplemented()
+                    "updateCredentials" -> {
+                        val currentPass = call.argument<String>("currentPassword")
+                        val newEmail = call.argument<String>("newEmail")
+                        val newPass = call.argument<String>("newPassword")
+
+                        if (currentPass == null) {
+                            result.error("INVALID_ARGS", "Password saat ini tidak boleh null.", null)
+                        } else {
+                            authHandler.handleUpdateCredential(currentPass, newEmail, newPass, result)
+                        }
                     }
+                    "signOut" -> authHandler.handleSignOut(result)
+                    else -> result.notImplemented()
                 }
             }
     }

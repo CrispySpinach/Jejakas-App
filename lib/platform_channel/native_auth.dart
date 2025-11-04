@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 class NativeAuth {
   final MethodChannel _authChannel = const MethodChannel(
@@ -14,7 +15,7 @@ class NativeAuth {
       return null;
     } on PlatformException catch (e) {
       if (e.code != 'USER_CANCELED') {
-        print("PlatformException during sign-in: ${e.message}");
+        debugPrint("PlatformException during sign-in: ${e.message}");
       }
       return null;
     }
@@ -62,7 +63,7 @@ class NativeAuth {
     try {
       await _authChannel.invokeMethod('signOut');
     } on PlatformException catch (e) {
-      print("Gagal logout: ${e.message}");
+      debugPrint("Gagal logout: ${e.message}");
     }
   }
 

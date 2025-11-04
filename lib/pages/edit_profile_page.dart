@@ -164,8 +164,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           labelText: 'Password Baru (Opsional)',
                         ),
                         validator: (v) {
-                          if (v!.isNotEmpty && v.length < 6)
+                          if (v!.isNotEmpty && v.length < 6) {
                             return 'Password minimal 6 karakter';
+                          }
                           return null;
                         },
                       ),

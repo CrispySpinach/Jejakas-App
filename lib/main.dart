@@ -5,9 +5,26 @@ import 'firebase_options.dart';
 import 'package:jejakas_app/pages/login_page.dart';
 import 'package:jejakas_app/pages/main_page.dart';
 import 'package:jejakas_app/pages/register_page.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:workmanager/workmanager.dart';
+import 'package:jejakas_app/background_task.dart';
+import 'package:jejakas_app/notification_service.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('id_ID', null);
+  await NotificationService().initialize();
+  if (await Permission.notification.isDenied) {
+    await Permission.notification.request();
+  }
+  await Workmanager().initialize(callbackDispatcher);
+  Workmanager().registerPeriodicTask(
+    "1",
+    "dailyFinancialReport",
+    frequency: const Duration(days: 1),
+    initialDelay: const Duration(minutes: 15),
+  );
   final prefs = await SharedPreferences.getInstance();
   final isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);

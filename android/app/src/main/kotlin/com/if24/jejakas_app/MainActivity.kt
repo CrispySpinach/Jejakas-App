@@ -10,6 +10,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.if24.jejakas_app.OcrHandler
 import com.if24.jejakas_app.firebase.FirebaseAuthHandler
 import com.if24.jejakas_app.firebase.FirestoreHandler
 
@@ -17,6 +18,7 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val AUTH_CHANNEL = "com.if24.jejakas_app/auth"
         private const val DB_CHANNEL = "com.if24.jejakas_app/db"
+        private const val OCR_CHANNEL = "com.if24.jejakas_app/ocr"
     }
     private val authHandler: FirebaseAuthHandler by lazy {
         FirebaseAuthHandler(this)
@@ -25,12 +27,31 @@ class MainActivity : FlutterActivity() {
     private val firestoreHandler: FirestoreHandler by lazy {
         FirestoreHandler()
     }
+
+    private val ocrHandler: OcrHandler by lazy {
+        OcrHandler(this)
+    }
     private val credentialManager: CredentialManager by lazy {
         CredentialManager.create(this)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, OCR_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "scanReceipt" -> {
+                        val imagePath = call.argument<String>("imagePath")
+                        if (imagePath != null) {
+                            ocrHandler.recognizeTextFromImage(imagePath, result)
+                        } else {
+                            result.error("INVALID_ARGS", "imagePath tidak boleh null.", null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DB_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -41,6 +62,23 @@ class MainActivity : FlutterActivity() {
                             firestoreHandler.updateUserData(data, result)
                         } else {
                             result.error("INVALID_ARGS", "Data tidak boleh null", null)
+                        }
+                    }
+                    "saveTransaction" -> {
+                        val data = call.argument<Map<String, Any>>("data")
+                        if (data != null) {
+                            firestoreHandler.saveTransaction(data, result)
+                        } else {
+                            result.error("INVALID_ARGS", "Data transaksi tidak boleh null", null)
+                        }
+                    }
+                    "getTransactions" -> {
+                        val year = call.argument<Int>("year")
+                        val month = call.argument<Int>("month")
+                        if (year != null && month != null) {
+                            firestoreHandler.getTransactionsForMonth(year, month, result)
+                        } else {
+                            result.error("INVALID_ARGS", "Tahun atau bulan tidak boleh null", null)
                         }
                     }
                     else -> result.notImplemented()

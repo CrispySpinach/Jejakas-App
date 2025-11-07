@@ -53,7 +53,6 @@ class _ScannerPageState extends State<ScannerPage> {
     final picker = ImagePicker();
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
-    // Jika pengguna memilih gambar, kirim hasilnya kembali
     if (image != null && mounted) {
       Navigator.pop(context, image);
     }

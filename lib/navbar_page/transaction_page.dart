@@ -97,7 +97,6 @@ class _TransactionPageState extends State<TransactionPage> {
       lastDate: now,
     );
     if (pickedDate != null) {
-      // Format tanggal sesuai dd/MM/yyyy
       final formattedDate = DateFormat('dd/MM/yyyy').format(pickedDate);
       setState(() {
         _dateController.text = formattedDate;

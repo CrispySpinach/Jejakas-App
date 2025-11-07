@@ -22,13 +22,202 @@ class _HomePageState extends State<HomePage> {
   Map<String, List<Map<String, dynamic>>> _groupedTransactions = {};
   double _totalIncome = 0.0;
   double _totalExpense = 0.0;
+  final List<Map<String, String>> _defaultCategories = [
+    {'icon': '🍜', 'name': 'Makanan'},
+    {'icon': '🤑', 'name': 'Uang Jajan'},
+    {'icon': '🧑‍🤝‍🧑', 'name': 'Kehidupan sosial'},
+    {'icon': '🚕', 'name': 'Transportasi'},
+    {'icon': '🖼️', 'name': 'Kultur'},
+    {'icon': '🏠', 'name': 'Kebutuhan harian'},
+    {'icon': '👕', 'name': 'Pakaian'},
+    {'icon': '💄', 'name': 'Kecantikan'},
+    {'icon': '🧘', 'name': 'Kesehatan'},
+    {'icon': '🎓', 'name': 'Pendidikan'},
+    {'icon': '🎁', 'name': 'Hadiah'},
+    {'icon': '📎', 'name': 'Lainnya'},
+  ];
+  final List<String> _defaultAssets = ['Tunai', 'Debit', 'Credit'];
   List<Map<String, String>> _categories = [];
+  List<String> _assets = [];
+
+  String formatCompactCurrency(double amount) {
+    if (amount >= 1000000000000) {
+      double value = amount / 1000000000000;
+      return 'Rp ${NumberFormat('0.#', 'id_ID').format(value)} T';
+    } else if (amount >= 1000000000) {
+      double value = amount / 1000000000;
+      return 'Rp ${NumberFormat('0.#', 'id_ID').format(value)} M';
+    } else if (amount >= 10000000) {
+      double value = amount / 1000000;
+      return 'Rp ${NumberFormat('0.#', 'id_ID').format(value)} Jt';
+    } else {
+      return currencyFormatter.format(amount);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     Intl.defaultLocale = 'id_ID';
+    _categories = List.from(_defaultCategories);
+    _assets = List.from(_defaultAssets);
     _fetchData();
+  }
+
+  void _showTransactionDetails(Map<String, dynamic> trx) {
+    final formKey = GlobalKey<FormState>();
+    final Map<String, dynamic> updatedTransaction = Map.from(trx);
+
+    DateTime selectedDateForEdit =
+        DateTime.fromMillisecondsSinceEpoch(trx['createdAt']);
+    final totalController = TextEditingController(
+      text: currencyFormatter.format((trx['total'] as num?)?.toDouble() ?? 0.0)
+    );
+    final noteController = TextEditingController(text: trx['notes'] ?? '');
+    String selectedCategoryForEdit = trx['category'] ?? 'Lainnya';
+    String selectedAssetForEdit = trx['asset'] ?? 'Tanpa Aset';
+    if (!_assets.contains(selectedAssetForEdit)) {
+      selectedAssetForEdit = _assets.isNotEmpty ? _assets.first : 'Tanpa Aset';
+    }
+    if (!_categories.any((cat) => cat['name'] == selectedCategoryForEdit)) {
+      selectedCategoryForEdit = _categories.isNotEmpty ? _categories.first['name']! : 'Lainnya';
+    }
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (context, dialogSetState) {
+            
+            Future<void> pickDate() async {
+              final DateTime? picked = await showDatePicker(
+                context: context,
+                initialDate: selectedDateForEdit,
+                firstDate: DateTime(2000),
+                lastDate: DateTime(2101),
+              );
+              if (picked != null && picked != selectedDateForEdit) {
+                dialogSetState(() {
+                  selectedDateForEdit = picked;
+                });
+              }
+            }
+
+            return AlertDialog(
+              title: const Text("Edit Transaksi"),
+              contentPadding: const EdgeInsets.fromLTRB(24.0, 20.0, 24.0, 0.0),
+              content: Form(
+                key: formKey,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.calendar_today, color: Colors.blue),
+                        title: const Text('Tanggal'),
+                        subtitle: Text(
+                          DateFormat('EEEE, dd/MM/yyyy', 'id_ID').format(selectedDateForEdit),
+                        ),
+                        onTap: pickDate,
+                      ),
+                      TextFormField(
+                        controller: totalController,
+                        decoration: const InputDecoration(
+                          labelText: 'Total',
+                          icon: Icon(Icons.account_balance_wallet),
+                        ),
+                        keyboardType: TextInputType.number,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Total tidak boleh kosong';
+                          }
+                          if (double.tryParse(value) == null) {
+                            return 'Format angka salah';
+                          }
+                          return null;
+                        },
+                      ),
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedAssetForEdit,
+                        decoration: const InputDecoration(
+                          labelText: 'Aset',
+                          icon: Icon(Icons.credit_card),
+                        ),
+                        items: _assets.map((String asset) { 
+                          return DropdownMenuItem<String>(
+                            value: asset,
+                            child: Text(asset),
+                          );
+                        }).toList(),
+                        onChanged: (newValue) {
+                          dialogSetState(() {
+                            selectedAssetForEdit = newValue!;
+                          });
+                        },
+                      ),
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedCategoryForEdit,
+                        decoration: const InputDecoration(
+                          labelText: 'Kategori',
+                          icon: Icon(Icons.category),
+                        ),
+                        items: _categories.map((Map<String, String> category) {
+                          return DropdownMenuItem<String>(
+                            value: category['name'],
+                            child: Text(category['name']!),
+                          );
+                        }).toList(),
+                        onChanged: (newValue) {
+                          dialogSetState(() {
+                            selectedCategoryForEdit = newValue!;
+                          });
+                        },
+                      ),
+                      TextFormField(
+                        controller: noteController,
+                        decoration: const InputDecoration(
+                          labelText: 'Catatan (Opsional)',
+                          icon: Icon(Icons.note),
+                        ),
+                        maxLines: 2,
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  child: const Text('Batal'),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                ),
+                TextButton(
+                  child: const Text('Simpan'),
+                  onPressed: () async {
+                    if (formKey.currentState!.validate()) {
+                      final totalString = totalController.text.replaceAll(
+                        RegExp(r'[^0-9]'),
+                        '',
+                      );
+                      updatedTransaction['total'] = double.tryParse(totalString) ?? 0.0;
+                      updatedTransaction['createdAt'] = selectedDateForEdit.millisecondsSinceEpoch;
+                      updatedTransaction['category'] = selectedCategoryForEdit;
+                      updatedTransaction['asset'] = selectedAssetForEdit;
+                      updatedTransaction['notes'] = noteController.text;
+                      Navigator.of(context).pop();
+                      _fetchTransactionsOnly();
+                    }
+                  },
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   Future<void> _fetchData() async {
@@ -44,16 +233,23 @@ class _HomePageState extends State<HomePage> {
     if (wrappedUserData != null && wrappedUserData['userData'] != null) {
       final userData = Map<String, dynamic>.from(wrappedUserData['userData']);
       if (userData['user_categories'] != null) {
-        _categories = (userData['user_categories'] as List)
+        final userCategories = (userData['user_categories'] as List)
             .map((category) => Map<String, String>.from(category))
             .toList();
+        if (userCategories.isNotEmpty) {
+          _categories = userCategories;
+        }
+      }
+      if (userData['user_assets'] != null) {
+        final userAssets = List<String>.from(userData['user_assets']);
+        if (userAssets.isNotEmpty) {
+          _assets = userAssets;
+        }
       }
     }
-
     double tempIncome = 0.0;
     double tempExpense = 0.0;
     Map<String, List<Map<String, dynamic>>> tempGrouped = {};
-
     for (var trx in transactionData) {
       String type = trx['type'] ?? 'expense';
       double total = (trx['total'] as num?)?.toDouble() ?? 0.0;
@@ -63,10 +259,8 @@ class _HomePageState extends State<HomePage> {
       } else {
         tempExpense += total;
       }
-
       DateTime date = DateTime.fromMillisecondsSinceEpoch(trx['createdAt']);
       String dayKey = DateFormat('dd EEE, dd/MM/yyyy').format(date);
-
       if (tempGrouped[dayKey] == null) {
         tempGrouped[dayKey] = [];
       }
@@ -212,7 +406,7 @@ class _HomePageState extends State<HomePage> {
           style: const TextStyle(fontSize: 14, color: Colors.black54),
         ),
         Text(
-          currencyFormatter.format(amount),
+          formatCompactCurrency(amount),
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -272,13 +466,13 @@ class _HomePageState extends State<HomePage> {
                       children: [
                         if (dailyIncome > 0)
                           Text(
-                            currencyFormatter.format(dailyIncome),
+                            formatCompactCurrency(dailyIncome),
                             style: TextStyle(color: Colors.blue.shade700),
                           ),
                         const SizedBox(width: 8),
                         if (dailyExpense > 0)
                           Text(
-                            currencyFormatter.format(dailyExpense),
+                            formatCompactCurrency(dailyExpense),
                             style: TextStyle(color: Colors.red.shade700),
                           ),
                       ],
@@ -307,6 +501,9 @@ class _HomePageState extends State<HomePage> {
     final String icon = categoryData['icon'] ?? '📎';
 
     return ListTile(
+      onTap: () {
+        _showTransactionDetails(trx);
+      },
       leading: Text(icon, style: const TextStyle(fontSize: 30)),
       title: Text(
         categoryName,
@@ -317,7 +514,7 @@ class _HomePageState extends State<HomePage> {
         style: const TextStyle(color: Colors.black54),
       ),
       trailing: Text(
-        currencyFormatter.format(total),
+        formatCompactCurrency(total),
         style: TextStyle(
           fontWeight: FontWeight.bold,
           color: color,

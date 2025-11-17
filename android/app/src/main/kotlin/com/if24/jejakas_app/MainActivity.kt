@@ -81,6 +81,14 @@ class MainActivity : FlutterActivity() {
                             result.error("INVALID_ARGS", "Tahun atau bulan tidak boleh null", null)
                         }
                     }
+                    "updateTransaction" -> {
+                        val data = call.argument<Map<String, Any>>("data")
+                        if (data != null) {
+                            firestoreHandler.updateTransaction(data, result)
+                        } else {
+                            result.error("INVALID_ARGUMENT", "Data tidak boleh null", null)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

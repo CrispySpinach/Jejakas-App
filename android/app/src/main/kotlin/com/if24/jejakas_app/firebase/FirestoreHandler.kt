@@ -78,7 +78,7 @@ class FirestoreHandler {
                 result.error("FIRESTORE_FETCH_FAILED", e.message, null)
             }
     }
-    
+
     fun updateUserData(dataToUpdate: Map<String, Any>, result: MethodChannel.Result) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         if (uid == null) {
@@ -130,7 +130,11 @@ class FirestoreHandler {
                             result.success(response)
                         }
                         .addOnFailureListener { e ->
-                            result.error("FIRESTORE_SAVE_FAILED", "Gagal membuat profil dasar: ${e.message}", null)
+                            result.error(
+                                "FIRESTORE_SAVE_FAILED",
+                                "Gagal membuat profil dasar: ${e.message}",
+                                null
+                            )
                         }
                 }
             }
@@ -176,11 +180,46 @@ class FirestoreHandler {
             .orderBy("createdAt", Query.Direction.DESCENDING)
             .get()
             .addOnSuccessListener { querySnapshot ->
-                val transactionsList = querySnapshot.documents.map { it.data }
+                val transactionsList = querySnapshot.documents.map { document ->
+                    val data = document.data
+                    data?.put("id", document.id)
+                    data
+                }
                 result.success(transactionsList)
             }
             .addOnFailureListener { e ->
                 result.error("FIRESTORE_FETCH_FAILED", e.message, null)
+            }
+    }
+
+    fun updateTransaction(transactionData: Map<String, Any>, result: MethodChannel.Result) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        if (uid == null) {
+            result.error("USER_NOT_LOGGED_IN", "Tidak ada pengguna yang login.", null)
+            return
+        }
+
+        val transactionId = transactionData["id"] as? String
+        if (transactionId == null) {
+            result.error(
+                "MISSING_TRANSACTION_ID",
+                "ID Transaksi tidak ditemukan untuk update.",
+                null
+            )
+            return
+        }
+
+        val dataToUpdate = transactionData.toMutableMap()
+        dataToUpdate.remove("id")
+
+        db.collection("users").document(uid).collection("transactions")
+            .document(transactionId)
+            .update(dataToUpdate)
+            .addOnSuccessListener {
+                result.success(true)
+            }
+            .addOnFailureListener { e ->
+                result.error("TRANSACTION_UPDATE_FAILED", e.message, null)
             }
     }
 }

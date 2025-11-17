@@ -68,4 +68,16 @@ class NativeService {
       return null;
     }
   }
+
+  Future<void> updateTransaction(Map<String, dynamic> data) async {
+    try {
+      // Validasi penting: pastikan ID ada sebelum mengirim
+      if (data['id'] == null) {
+        throw Exception("ID Transaksi tidak ada saat mencoba update.");
+      }
+      await _dbChannel.invokeMethod('updateTransaction', {'data': data});
+    } on PlatformException catch (e) {
+      throw Exception("Gagal mengupdate transaksi: ${e.message}");
+    }
+  }
 }

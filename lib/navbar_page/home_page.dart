@@ -132,10 +132,32 @@ class _HomePageState extends State<HomePage> {
                           if (value == null || value.isEmpty) {
                             return 'Total tidak boleh kosong';
                           }
-                          if (double.tryParse(value) == null) {
+                          if (value.replaceAll(RegExp(r'[^0-t0-9]'), '').isEmpty) {
                             return 'Format angka salah';
                           }
                           return null;
+                        },
+                        onChanged: (value) {
+                          String cleanValue = value.replaceAll(
+                            RegExp(r'[^0-9]'),
+                            '',
+                          );
+                          if (cleanValue.isNotEmpty) {
+                            double parsedValue = double.parse(
+                              cleanValue,
+                            );
+                            String formattedValue = currencyFormatter.format(parsedValue);
+                            if (value != formattedValue) {
+                              totalController.value = TextEditingValue(
+                                text: formattedValue,
+                                selection: TextSelection.fromPosition(
+                                  TextPosition(
+                                    offset: formattedValue.length,
+                                  ),
+                                ),
+                              );
+                            }
+                          }
                         },
                       ),
                       DropdownButtonFormField<String>(
@@ -207,8 +229,12 @@ class _HomePageState extends State<HomePage> {
                       updatedTransaction['category'] = selectedCategoryForEdit;
                       updatedTransaction['asset'] = selectedAssetForEdit;
                       updatedTransaction['notes'] = noteController.text;
-                      Navigator.of(context).pop();
-                      _fetchTransactionsOnly();
+                      final navigator = Navigator.of(context);
+                      await _nativeService.updateTransaction(updatedTransaction);
+                      if (mounted) {
+                        navigator.pop();
+                        _fetchTransactionsOnly();
+                      }
                     }
                   },
                 ),
